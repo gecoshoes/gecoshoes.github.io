@@ -3737,7 +3737,10 @@ section{padding-block:64px 0}
 .conteo{font-family:var(--mono);font-size:12px;color:var(--tinta-suave);letter-spacing:.04em}
 .grilla{display:grid;grid-template-columns:repeat(2, minmax(0,1fr));gap:18px 12px}
 .tarjeta{border:0;background:none;padding:0;text-align:left;cursor:pointer;display:grid;gap:10px;align-content:start;min-width:0;perspective:800px}
-.tarjeta .img{aspect-ratio:4/5;border-radius:18px;transition:transform .5s var(--ease-out);transform-style:preserve-3d}
+.tarjeta{grid-template-columns:minmax(0,1fr)}
+.tarjeta .fila{flex-wrap:wrap;row-gap:6px}
+.tarjeta .fila .puntos{flex-wrap:wrap;min-width:0}
+.tarjeta .img{width:100%;min-width:0;aspect-ratio:4/5;border-radius:18px;transition:transform .5s var(--ease-out);transform-style:preserve-3d}
 .tarjeta .img img{transition:transform .5s var(--ease-out)}
 .tarjeta .brillo{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(circle at var(--bx, 50%) var(--by, 30%), rgba(255,255,255,.55), transparent 45%);mix-blend-mode:soft-light}
 @media (hover:hover) and (pointer:fine){
