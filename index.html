@@ -3672,7 +3672,7 @@ img{display:block;-webkit-user-drag:none;user-select:none}
   color:var(--tono-txt);text-shadow:0 2px 24px color-mix(in oklab, var(--marmol) 70%, transparent);transition:color .6s}
 .nombre-gigante span{display:inline-block;transition:transform .35s var(--ease-out), opacity .3s var(--ease-out), filter .3s}
 .nombre-gigante.cambia span{transform:translateY(14%);opacity:0;filter:blur(6px)}
-.foto{position:absolute;inset:0;z-index:1;border-radius:240px 240px 22px 22px;cursor:grab;touch-action:pan-y;user-select:none;
+.foto{position:absolute;inset:0;z-index:1;border-radius:240px 240px 22px 22px;cursor:grab;touch-action:pan-y pinch-zoom;user-select:none;
   box-shadow:0 30px 60px -30px color-mix(in oklab, var(--tono) 60%, #000 20%);transition:box-shadow .6s}
 .foto:active{cursor:grabbing}
 .foto img{opacity:0;z-index:1;transform:translateX(var(--dx, 0px)) scale(1.04);transition:opacity .01s linear .5s, transform .9s var(--ease-out)}
@@ -4024,6 +4024,10 @@ footer .pie-wa{margin:4px auto 6px;min-height:48px}
 .zoomv .zt{position:absolute;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));text-align:center;color:#fff;font:600 13px/1.3 system-ui,sans-serif;opacity:.85;pointer-events:none;text-shadow:0 1px 3px #000}
 .giro{cursor:zoom-in}
 .aviso-zoom{font-size:13px;opacity:.7;padding:6px 8px;align-self:center}
+.giro.zoom-on{overflow:hidden;touch-action:none;cursor:grab;border-radius:18px}
+.giro .estudio{will-change:transform}
+.zbtns{position:absolute;right:8px;bottom:8px;z-index:7;display:grid;gap:6px}
+.zbtns button{width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.92);box-shadow:0 2px 8px rgba(0,0,0,.2);font-size:22px;line-height:1;color:#3a2323;cursor:pointer}
 @media (prefers-reduced-motion: reduce){
   *{transition-duration:.01ms!important;animation:none!important;scroll-behavior:auto!important}
   .aparece{opacity:1;transform:none}
@@ -4307,7 +4311,7 @@ footer .pie-wa{margin:4px auto 6px;min-height:48px}
         <div class="vistas" id="h-vistas" role="group" aria-label="Fotos de la bota"></div>
         <div class="modos">
           <button type="button" id="m-girar" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2M21 12a9 9 0 0 1-15.5 6.2"/><path d="M18 2v4h-4M6 22v-4h4"/></svg>Arrastra para girar</button>
-          <span class="aviso-zoom">Toca la foto para acercar</span>
+          <span class="aviso-zoom">Pellizca la foto para acercar</span>
         </div>
       </div>
       <div style="display:grid;gap:14px;min-width:0">
@@ -4839,7 +4843,7 @@ footer .pie-wa{margin:4px auto 6px;min-height:48px}
   addEventListener("keydown", e => { if (e.key === "Escape" && velo.classList.contains("abierto")) cerrar(); });
 
   // girar arrastrando: la bota se inclina en 3D y vuelve sola al soltarla
-  let gx0 = null, gid = null;
+  let gx0 = null, gid = null, zS = 1;
   let vidrio = null;
   function ponerLupa(){ lupa = false; if (vidrio){ vidrio.remove(); vidrio = null; } }
 
@@ -4856,7 +4860,7 @@ footer .pie-wa{margin:4px auto 6px;min-height:48px}
   }
   giro.addEventListener("pointerdown", e => {
     if (lupa){ moverLupa(e); try { giro.setPointerCapture(e.pointerId); } catch(_){} return; }
-    if (gid !== null || reduce) return; gid = e.pointerId; gx0 = e.clientX; giro.classList.add("arrastra");
+    if (gid !== null || reduce || zS > 1) return; gid = e.pointerId; gx0 = e.clientX; giro.classList.add("arrastra");
   });
   giro.addEventListener("pointermove", e => {
     if (lupa){ if (e.buttons || e.pointerType === "mouse") moverLupa(e); return; }
@@ -4928,13 +4932,74 @@ footer .pie-wa{margin:4px auto 6px;min-height:48px}
     v.addEventListener("pointerup", fin); v.addEventListener("pointercancel", fin);
     v.addEventListener("wheel", e => { e.preventDefault(); zoomEn(S * (e.deltaY < 0 ? 1.2 : 1/1.2), e.clientX, e.clientY); }, {passive:false});
     addEventListener("resize", () => { if (v.classList.contains("abierto")){ med(); lim2(); pon(); } });
-    // tocar la foto de la ficha (sin arrastrar) abre el zoom
-    let tx = 0, ty = 0, tt = 0;
-    giro.addEventListener("pointerdown", e => { tx = e.clientX; ty = e.clientY; tt = Date.now(); });
-    giro.addEventListener("pointerup", e => {
-      if (lupa || e.target.closest(".lupa")) return;
-      if (Math.hypot(e.clientX - tx, e.clientY - ty) < 8 && Date.now() - tt < 450) abrirZoom(himg.currentSrc || himg.src, himg.alt);
+  })();
+
+  /* ---------- zoom en su lugar: pellizcar con dos dedos, arrastrar para mover, doble toque, botones +/- ---------- */
+  (function(){
+    const caja = giro.querySelector(".estudio");
+    const bt = document.createElement("div"); bt.className = "zbtns";
+    bt.innerHTML = '<button type="button" data-z="in" aria-label="Acercar">+</button><button type="button" data-z="out" aria-label="Alejar">−</button>';
+    giro.appendChild(bt);
+    let S = 1, X = 0, Y = 0, d0 = 0, s0 = 1, ult = 0, ux = 0, uy = 0, mov = 0; const P = new Map();
+    const rect = () => giro.getBoundingClientRect();
+    const lim = () => { const r = rect(); X = Math.min(0, Math.max(r.width - r.width * S, X)); Y = Math.min(0, Math.max(r.height - r.height * S, Y)); };
+    const pon = () => {
+      caja.style.transformOrigin = "0 0";
+      caja.style.transform = S === 1 ? "" : `translate(${X}px, ${Y}px) scale(${S})`;
+      giro.classList.toggle("zoom-on", S > 1); zS = S;
+    };
+    const zoomEn = (ns, cx, cy) => {
+      ns = Math.max(1, Math.min(5, ns)); const k = ns / S;
+      X = cx - (cx - X) * k; Y = cy - (cy - Y) * k; S = ns; if (S === 1){ X = 0; Y = 0; } lim(); pon();
+    };
+    const reset = () => { S = 1; X = 0; Y = 0; P.clear(); pon(); };
+    himg.addEventListener("load", reset);
+    velo.addEventListener("transitionend", () => { if (!velo.classList.contains("abierto")) reset(); });
+    new MutationObserver(() => { if (!velo.classList.contains("abierto")) reset(); }).observe(velo, {attributes: true, attributeFilter: ["class"]});
+    bt.addEventListener("pointerdown", e => e.stopPropagation());
+    bt.addEventListener("click", e => {
+      const b = e.target.closest("button"); if (!b) return; const r = rect();
+      zoomEn(b.dataset.z === "in" ? (S < 1.05 ? 2.2 : S * 1.5) : S / 1.5, r.width / 2, r.height / 2);
     });
+    giro.addEventListener("pointerdown", e => {
+      if (e.target.closest(".zbtns")) return;
+      P.set(e.pointerId, {x: e.clientX, y: e.clientY});
+      if (P.size === 2){
+        const [a, b] = [...P.values()]; d0 = Math.hypot(a.x - b.x, a.y - b.y); s0 = S; mov = 99;
+        // se cancela el giro 3D: ahora es zoom
+        gid = null; giro.classList.remove("arrastra"); himg.style.transform = ""; himg.style.filter = "";
+      } else { mov = 0; ux = e.clientX; uy = e.clientY; }
+      try { giro.setPointerCapture(e.pointerId); } catch(_){}
+    });
+    giro.addEventListener("pointermove", e => {
+      const p = P.get(e.pointerId); if (!p) return;
+      const px = p.x, py = p.y; p.x = e.clientX; p.y = e.clientY;
+      const r = rect();
+      if (P.size === 2 && d0){
+        const [a, b] = [...P.values()];
+        const d = Math.hypot(a.x - b.x, a.y - b.y);
+        zoomEn(s0 * d / d0, (a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top);
+      } else if (P.size === 1 && S > 1){
+        X += e.clientX - px; Y += e.clientY - py; lim(); pon(); mov += Math.abs(e.clientX - px) + Math.abs(e.clientY - py);
+      } else mov += Math.abs(e.clientX - px) + Math.abs(e.clientY - py);
+    });
+    const fin = e => {
+      if (!P.has(e.pointerId)) return; const habia = P.size; P.delete(e.pointerId);
+      if (habia === 1 && mov < 10 && e.type === "pointerup"){
+        const t = Date.now(), r = rect();
+        if (t - ult < 320 && Math.hypot(e.clientX - ux, e.clientY - uy) < 30){ zoomEn(S > 1.05 ? 1 : 2.6, e.clientX - r.left, e.clientY - r.top); ult = 0; }
+        else ult = t;
+      }
+      d0 = 0; if (P.size === 1){ const q = [...P.values()][0]; ux = q.x; uy = q.y; mov = 99; }
+    };
+    giro.addEventListener("pointerup", fin); giro.addEventListener("pointercancel", fin);
+    // con dos dedos o ya acercada, la foto no debe mover la página
+    giro.addEventListener("touchmove", e => { if (e.touches.length > 1 || S > 1) e.preventDefault(); }, {passive: false});
+    // trackpad (pellizco) o Ctrl + rueda
+    giro.addEventListener("wheel", e => {
+      if (!e.ctrlKey && S === 1) return; e.preventDefault(); const r = rect();
+      zoomEn(S * (e.deltaY < 0 ? 1.15 : 1 / 1.15), e.clientX - r.left, e.clientY - r.top);
+    }, {passive: false});
   })();
 
   function volarABolsa(){
