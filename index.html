@@ -56,7 +56,7 @@
     "foto": "img/estudio/sakura-vino.jpg",
     "mat": "base cuero",
     "orig": "img/vino.jpg",
-    "det": "img/detalle-estudio/sakura-vino.jpg",
+    "det": "img/detalle-estudio/sakura-vino.jpg", "det2": "img/lado/sakura-vino-det.jpg",
     "modelo": "img/modelo/sakura-vino.jpg"
    },
    {
@@ -4026,6 +4026,8 @@ footer .pie-wa{margin:4px auto 6px;min-height:48px}
 .aviso-zoom{font-size:13px;opacity:.7;padding:6px 8px;align-self:center}
 .giro.zoom-on{overflow:hidden;touch-action:none;cursor:grab;border-radius:18px}
 .giro .estudio{will-change:transform}
+.otro-angulo{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:5;border:0;border-radius:999px;padding:9px 16px;white-space:nowrap;font:600 13px/1 inherit;background:rgba(255,255,255,.92);color:#3a2a22;box-shadow:0 2px 10px rgba(0,0,0,.2);cursor:pointer}
+.otro-angulo[hidden]{display:none}
 .zbtns{position:absolute;right:8px;bottom:8px;z-index:7;display:grid;gap:6px}
 .zbtns button{width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.92);box-shadow:0 2px 8px rgba(0,0,0,.2);font-size:22px;line-height:1;color:#3a2323;cursor:pointer}
 @media (prefers-reduced-motion: reduce){
@@ -4814,21 +4816,29 @@ footer .pie-wa{margin:4px auto 6px;min-height:48px}
   }
   // fotos de la bota: 1) la bota sola en el color elegido, 2) la modelo Geco de la referencia, 3) el detalle real
   var vistaActual = "Bota";
+  const otro = document.createElement("button"); otro.type = "button"; otro.className = "otro-angulo"; otro.hidden = true; giro.appendChild(otro);
+  function pillOtro(x){
+    if (!x.src2) { otro.hidden = true; return; }
+    let lado = false; otro.hidden = false; otro.textContent = "Ver de lado ⟳";
+    otro.onclick = () => { lado = !lado; ponerLupa(false); himg.style.transform = ""; himg.src = lado ? x.src2 : x.src; himg.alt = lado ? x.alt2 : x.alt; otro.textContent = lado ? "Ver de frente ⟳" : "Ver de lado ⟳"; };
+  }
   function ponerVistas(p, c){
     const v = [{t: "Bota", src: c.src, alt: p.nombre + " color " + c.n.toLowerCase()}];
     // La modelo con la bota del color elegido (c.modelo); si ese color aún no tiene, se conserva la de la referencia.
     const mo = c.modelo ? {src: c.modelo, color: c.n} : p.modelo;
     if (mo) v.push({t: "Puesta", src: mo.src, alt: p.nombre + " puesta, color " + String(mo.color || "").toLowerCase()});
-    if (c.det) v.push({t: "Detalle", src: c.det, alt: "Detalle de la " + p.nombre + " " + c.n.toLowerCase()});
+    if (c.det) v.push({t: "Detalle", src: c.det, alt: "Detalle de la " + p.nombre + " " + c.n.toLowerCase(), src2: c.det2, alt2: "Detalle de la " + p.nombre + " " + c.n.toLowerCase() + " de lado"});
     const caja = $("#h-vistas");
     caja.hidden = v.length < 2;
     // si estaba mirando "Puesta" o "Detalle" y cambia de color, se queda en esa vista
     const ver = Math.max(0, v.findIndex(x => x.t === vistaActual));
     if (ver) { himg.src = v[ver].src; himg.alt = v[ver].alt; }
+    otro.hidden = true; otro.onclick = null;
+    if (v[ver].t === "Detalle") pillOtro(v[ver]);
     caja.innerHTML = v.map((x, i) => `<button type="button" aria-pressed="${i === ver}" data-i="${i}"><img src="${x.src}" alt="" loading="lazy"><span>${x.t}</span></button>`).join("");
     $$("#h-vistas button").forEach(b => b.addEventListener("click", () => {
       const x = v[+b.dataset.i]; vistaActual = x.t; ponerLupa(false); himg.style.transform = "";
-      himg.src = x.src; himg.alt = x.alt;
+      himg.src = x.src; himg.alt = x.alt; otro.hidden = true; otro.onclick = null; if (x.t === "Detalle") pillOtro(x);
       $$("#h-vistas button").forEach(y => y.setAttribute("aria-pressed", y === b));
     }));
   }
