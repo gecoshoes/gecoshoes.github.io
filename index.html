@@ -3748,13 +3748,15 @@ section{padding-block:64px 0}
 .tarjeta h3{font-size:clamp(19px, 4.6vw, 24px);font-weight:500}
 .tarjeta .fila{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .puntos{display:flex;gap:4px}
+.puntos i::after{content:"";position:absolute;inset:-6px}
+.puntos i.on{box-shadow:0 0 0 2px var(--marmol),0 0 0 3.5px var(--tinta)}
 .barra-wa{display:none}
 @media (max-width:720px){
   .barra-wa{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;display:flex;align-items:center;justify-content:center;gap:8px;padding:14px 18px;border-radius:999px;background:var(--wa);color:#fff;font-weight:700;font-size:15px;text-decoration:none;box-shadow:0 10px 26px -8px rgba(0,0,0,.45)}
   .barra-wa[hidden]{display:none}
   body{padding-bottom:84px}
 }
-.puntos i{width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
+.puntos i{cursor:pointer;position:relative;width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
 .tarjeta .valor{font-size:15px;font-weight:700;color:var(--tinta);font-variant-numeric:tabular-nums}
 .tarjeta .valor.consulta{font-size:13px;font-weight:600;color:var(--tinta-suave)}
 .hoja-precio{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
@@ -4510,7 +4512,7 @@ footer .pie-wa{margin:4px auto 6px;min-height:48px}
   ponerReel(0);
 
   /* ---------- tarjetas ---------- */
-  function puntos(p){ return p.colores.map(c => `<i style="background:${c.c}" title="${esc(c.n)}"></i>`).join(""); }
+  function puntos(p, ci){ return p.colores.map((c, k) => `<i data-k="${k}" class="${k === (ci || 0) ? "on" : ""}" style="background:${c.c}" title="${esc(c.n)}"></i>`).join(""); }
   function tarjetaHTML(p, i, ci){
     const c = p.colores[ci || 0];
     return `<button class="tarjeta" type="button" data-ref="${p.ref}" data-c="${ci || 0}" style="--i:${i || 0}">
@@ -4518,11 +4520,19 @@ footer .pie-wa{margin:4px auto 6px;min-height:48px}
       <span class="ref">${esc(p.tipo)}</span>
       <h3>${esc(p.nombre)}</h3>
       ${p.colores.length > 1 ? `<span class="tallas">${p.colores.length} colores · toca para verlos</span>` : ""}
-      <span class="fila"><span class="puntos">${puntos(p)}</span>${p.precio ? `<span class="valor">${pesos(p.precio)}</span>` : '<span class="valor consulta">Precio por WhatsApp</span>'}</span>
+      <span class="fila"><span class="puntos">${puntos(p, ci)}</span>${p.precio ? `<span class="valor">${pesos(p.precio)}</span>` : '<span class="valor consulta">Precio por WhatsApp</span>'}</span>
     </button>`;
   }
   function activarTarjetas(root){
     root.querySelectorAll(".tarjeta").forEach(b => {
+      // tocar un circulito cambia la foto de la tarjeta a ese color, sin abrir la ficha
+      b.querySelectorAll(".puntos i").forEach(pt => pt.addEventListener("click", e => {
+        e.stopPropagation();
+        const p = porRef(b.dataset.ref), k = +pt.dataset.k, c = p.colores[k], im = b.querySelector(".img img");
+        b.dataset.c = k; im.src = c.src; im.alt = p.nombre + " " + c.n.toLowerCase();
+        b.querySelector(".img").className = "img " + est(c.src);
+        b.querySelectorAll(".puntos i").forEach(x => x.classList.toggle("on", x === pt));
+      }));
       b.addEventListener("click", () => abrir(porRef(b.dataset.ref), +b.dataset.c, b.querySelector(".img")));
       if (!fino || reduce) return;
       const img = b.querySelector(".img");
