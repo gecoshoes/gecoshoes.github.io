@@ -424,7 +424,7 @@
     "src": "img/estudio/texana-blanco.jpg",
     "foto": "img/estudio/texana-blanco.jpg",
     "orig": "img/texana/blanco.jpg",
-    "det": "img/detalle-estudio/texana-blanco.jpg",
+    "det": "img/detalle-estudio/texana-blanco.jpg", "det2": "img/lado/texana-blanco-det.jpg",
     "modelo": "img/modelo/texana-blanco.jpg"
    },
    {
@@ -486,7 +486,7 @@
     "src": "img/estudio/karol-blanco-b.jpg",
     "foto": "img/estudio/karol-blanco-b.jpg",
     "orig": "img/proveedor/web/o-mi-065.webp",
-    "det": "img/detalle-estudio/karol-blanco-b.jpg",
+    "det": "img/detalle-estudio/karol-blanco-b.jpg", "det2": "img/lado/karol-blanco-b-det.jpg",
     "modelo": "img/modelo/karol-blanco-b.jpg"
    },
    {
@@ -529,7 +529,7 @@
     "src": "img/estudio/dakota-blanco-b.jpg",
     "foto": "img/estudio/dakota-blanco-b.jpg",
     "orig": "img/logo/m7.webp",
-    "det": "img/detalle-estudio/dakota-blanco-b.jpg",
+    "det": "img/detalle-estudio/dakota-blanco-b.jpg", "det2": "img/lado/dakota-blanco-b-det.jpg",
     "modelo": "img/modelo/dakota-blanco-b.jpg",
     "tono": "#A8968A"
    },
@@ -755,7 +755,8 @@
     "foto": "img/estudio/texana-aguila-negro.jpg",
     "src": "img/estudio/texana-aguila-negro.jpg",
     "modelo": "img/modelo/texana-aguila-negro.jpg",
-    "det": "img/detalle-estudio/texana-aguila-negro.jpg"
+    "det": "img/detalle-estudio/texana-aguila-negro.jpg",
+    "det2": "img/lado/texana-aguila-negro-det.jpg"
    }
   ],
   "modelo": {
@@ -781,7 +782,7 @@
     "src": "img/estudio/esquimal-blanco-b.jpg",
     "foto": "img/estudio/esquimal-blanco-b.jpg",
     "orig": "img/proveedor/web/mi-025-b.webp",
-    "det": "img/detalle-estudio/esquimal-blanco-b.jpg",
+    "det": "img/detalle-estudio/esquimal-blanco-b.jpg", "det2": "img/lado/esquimal-blanco-b-det.jpg",
     "modelo": "img/modelo/esquimal-blanco-b.jpg"
    },
    {
@@ -4774,7 +4775,7 @@ footer .pie-wa{margin:4px auto 6px;min-height:48px}
   const otro = document.createElement("button"); otro.type = "button"; otro.className = "otro-angulo"; otro.hidden = true; giro.appendChild(otro);
   function pillOtro(x){
     if (!x.src2) { otro.hidden = true; return; }
-    let lado = false; otro.hidden = false; otro.textContent = "Ver de lado ⟳";
+    let lado = true; otro.hidden = false; otro.textContent = "Ver de frente ⟳"; himg.src = x.src2; himg.alt = x.alt2;
     otro.onclick = () => { lado = !lado; ponerLupa(false); himg.style.transform = ""; himg.src = lado ? x.src2 : x.src; himg.alt = lado ? x.alt2 : x.alt; otro.textContent = lado ? "Ver de frente ⟳" : "Ver de lado ⟳"; };
   }
   function ponerVistas(p, c){
