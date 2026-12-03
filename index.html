@@ -308,7 +308,7 @@
     "src": "img/estudio/moka-blanco.jpg",
     "foto": "img/estudio/moka-blanco.jpg",
     "orig": "img/moka-blanco.jpg",
-    "det": "img/detalle/moka-blanco.jpg", "det2": "img/lado/moka-blanco-det.jpg",
+    "det": "img/detalle/moka-blanco.jpg", "det2": "img/lado/moka-blanco-v2-det.jpg",
     "modelo": "img/modelo/moka-blanco.jpg"
    },
    {
@@ -934,7 +934,7 @@
     "src": "img/estudio/cand-negro.jpg",
     "foto": "img/estudio/cand-negro.jpg",
     "orig": "img/proveedor/web/o-mq-07.webp",
-    "det": "img/detalle-estudio/cand-negro.jpg",
+    "det": "img/detalle-estudio/cand-negro.jpg", "det2": "img/lado/cand-negro-det.jpg",
     "modelo": "img/modelo/cand-negro.jpg"
    },
    {
@@ -1275,7 +1275,7 @@
     "src": "img/estudio/n01-blanco.jpg",
     "foto": "img/estudio/n01-blanco.jpg",
     "orig": "img/logo/n1.webp",
-    "det": "img/detalle-estudio/n01-blanco.jpg",
+    "det": "img/detalle-estudio/n01-blanco.jpg", "det2": "img/lado/n01-blanco-det.jpg",
     "modelo": "img/modelo/n01-blanco.jpg"
    }
   ],
@@ -1354,7 +1354,7 @@
     "src": "img/estudio/n04-charol-negro.jpg",
     "foto": "img/estudio/n04-charol-negro.jpg",
     "orig": "img/logo/n4.webp",
-    "det": "img/detalle-estudio/n04-charol-negro.jpg",
+    "det": "img/detalle-estudio/n04-charol-negro.jpg", "det2": "img/lado/n04-charol-negro-det.jpg",
     "modelo": "img/modelo/n04-charol-negro.jpg"
    }
   ],
@@ -4538,7 +4538,7 @@ footer .pie-wa{margin:4px auto 6px;min-height:48px}
       && (!q || norm([p.ref, p.nombre, p.tipo, p.d, ...p.colores.map(c => c.n)].join(" ")).includes(q)));
     if (f.orden === "destacadas"){
       // arriba las más llamativas y de moda; abajo las más simples o de abrigo
-      const PRIO = ["M01","M10","P09","Q03","Q05","H02","H04","H05","P15","M09","M12","S01","B02","B01","M05","P07","M11","P03","R01","H01","Q15","M03","M04","P56","P55","R02","P41","B03","P26B","P25","P11","Q02","M06","P30","P22","P21","Q13","P32","Q10","Q18","P34","P45","H03","P35"];
+      const PRIO = ["M01","M10","Q05","Q03","H02","H04","H05","P15","M09","M12","S01","B02","B01","M05","P07","M11","P03","P09","R01","H01","Q15","M03","M04","P56","P55","R02","P41","B03","P26B","P25","P11","Q02","M06","P30","P22","P21","Q13","P32","Q10","Q18","P34","P45","H03","P35"];
       const ABAJO = ["P18","P19","P43","A05","A03","A01","A02","A04","A07","A06","Q08","Q07","H07","H08","H09","H06","P55B","Q16","Q12","Q17","B05","P10","P42","P38","P47"];
       const rango = p => { const k = PRIO.indexOf(p.ref); if (k >= 0) return k; const j = ABAJO.indexOf(p.ref); return j >= 0 ? 200 + j : (p.modelo ? 50 : 100); };
       lista = [...lista].sort((x, y) => rango(x) - rango(y));
