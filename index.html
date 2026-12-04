@@ -3351,7 +3351,7 @@
     "fam": "Rojo",
     "foto": "img/estudio/regencia-rojo.jpg",
     "src": "img/estudio/regencia-rojo.jpg",
-    "modelo": "img/modelo/regencia-rojo.jpg",
+    "modelo": "img/modelo/regencia-rojo.jpg", "det3": "img/atras/regencia-rojo.jpg",
     "det": "img/detalle-estudio/regencia-rojo.jpg"
    },
    {
@@ -3360,7 +3360,7 @@
     "fam": "Negro",
     "foto": "img/estudio/regencia-negro.jpg",
     "src": "img/estudio/regencia-negro.jpg",
-    "modelo": "img/modelo/regencia-negro.jpg",
+    "modelo": "img/modelo/regencia-negro.jpg", "det3": "img/atras/regencia-negro.jpg",
     "det": "img/detalle-estudio/regencia-negro.jpg",
     "det2": "img/lado/regencia-negro-det.jpg"
    },
@@ -3370,7 +3370,7 @@
     "fam": "Café",
     "foto": "img/estudio/regencia-cafe.jpg",
     "src": "img/estudio/regencia-cafe.jpg",
-    "modelo": "img/modelo/regencia-cafe.jpg",
+    "modelo": "img/modelo/regencia-cafe.jpg", "det3": "img/atras/regencia-cafe.jpg",
     "det": "img/detalle-estudio/regencia-cafe.jpg"
    },
    {
@@ -3379,7 +3379,7 @@
     "fam": "Camel",
     "foto": "img/estudio/regencia-camel.jpg",
     "src": "img/estudio/regencia-camel.jpg",
-    "modelo": "img/modelo/regencia-camel.jpg",
+    "modelo": "img/modelo/regencia-camel.jpg", "det3": "img/atras/regencia-camel.jpg",
     "det": "img/detalle-estudio/regencia-camel.jpg"
    },
    {
@@ -3388,7 +3388,7 @@
     "fam": "Blanco",
     "foto": "img/estudio/regencia-blanco.jpg",
     "src": "img/estudio/regencia-blanco.jpg",
-    "modelo": "img/modelo/regencia-blanco.jpg",
+    "modelo": "img/modelo/regencia-blanco.jpg", "det3": "img/atras/regencia-blanco.jpg",
     "det": "img/detalle-estudio/regencia-blanco.jpg"
    },
    {
@@ -3397,7 +3397,7 @@
     "fam": "Azul",
     "foto": "img/estudio/regencia-azul.jpg",
     "src": "img/estudio/regencia-azul.jpg",
-    "modelo": "img/modelo/regencia-azul.jpg",
+    "modelo": "img/modelo/regencia-azul.jpg", "det3": "img/atras/regencia-azul.jpg",
     "det": "img/detalle-estudio/regencia-azul.jpg"
    },
    {
@@ -3406,7 +3406,7 @@
     "fam": "Azul",
     "foto": "img/estudio/regencia-cafeazul.jpg",
     "src": "img/estudio/regencia-cafeazul.jpg",
-    "modelo": "img/modelo/regencia-cafeazul.jpg",
+    "modelo": "img/modelo/regencia-cafeazul.jpg", "det3": "img/atras/regencia-cafeazul.jpg",
     "det": "img/detalle-estudio/regencia-cafeazul.jpg"
    }
   ],
@@ -4783,16 +4783,21 @@ footer .pie-wa{margin:4px auto 6px;min-height:48px}
   var vistaActual = "Bota";
   const otro = document.createElement("button"); otro.type = "button"; otro.className = "otro-angulo"; otro.hidden = true; giro.appendChild(otro);
   function pillOtro(x){
-    if (!x.src2) { otro.hidden = true; return; }
-    let lado = true; otro.hidden = false; otro.textContent = "Ver de frente ⟳"; himg.src = x.src2; himg.alt = x.alt2;
-    otro.onclick = () => { lado = !lado; ponerLupa(false); himg.style.transform = ""; himg.src = lado ? x.src2 : x.src; himg.alt = lado ? x.alt2 : x.alt; otro.textContent = lado ? "Ver de frente ⟳" : "Ver de lado ⟳"; };
+    const seq = [{s: x.src, a: x.alt, l: "Ver de frente ⟳"}];
+    if (x.src2) seq.push({s: x.src2, a: x.alt2, l: "Ver de lado ⟳"});
+    if (x.src3) seq.push({s: x.src3, a: x.alt3, l: "Ver por detrás ⟳"});
+    if (seq.length < 2) { otro.hidden = true; return; }
+    let i = 1; otro.hidden = false;
+    const mostrar = () => { himg.style.transform = ""; himg.src = seq[i].s; himg.alt = seq[i].a; otro.textContent = seq[(i + 1) % seq.length].l; };
+    mostrar();
+    otro.onclick = () => { i = (i + 1) % seq.length; ponerLupa(false); mostrar(); };
   }
   function ponerVistas(p, c){
     const v = [{t: "Bota", src: c.src, alt: p.nombre + " color " + c.n.toLowerCase()}];
     // La modelo con la bota del color elegido (c.modelo); si ese color aún no tiene, se conserva la de la referencia.
     const mo = c.modelo ? {src: c.modelo, color: c.n} : p.modelo;
     if (mo) v.push({t: "Puesta", src: mo.src, alt: p.nombre + " puesta, color " + String(mo.color || "").toLowerCase()});
-    if (c.det) v.push({t: "Detalle", src: c.det, alt: "Detalle de la " + p.nombre + " " + c.n.toLowerCase(), src2: c.det2, alt2: "Detalle de la " + p.nombre + " " + c.n.toLowerCase() + " de lado"});
+    if (c.det) v.push({t: "Detalle", src: c.det, alt: "Detalle de la " + p.nombre + " " + c.n.toLowerCase(), src2: c.det2, alt2: "Detalle de la " + p.nombre + " " + c.n.toLowerCase() + " de lado", src3: c.det3, alt3: p.nombre + " " + c.n.toLowerCase() + " vista por detrás"});
     const caja = $("#h-vistas");
     caja.hidden = v.length < 2;
     // si estaba mirando "Puesta" o "Detalle" y cambia de color, se queda en esa vista
